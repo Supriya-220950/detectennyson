@@ -1,0 +1,46 @@
+{
+  "dataset_source": "synthetic_demo",
+  "is_synthetic_demo": true,
+  "total_samples": 240,
+  "train_samples": 192,
+  "test_samples": 48,
+  "class_distribution": {
+    "legitimate": 120,
+    "fraudulent": 120
+  },
+  "best_model": "Logistic Regression",
+  "models": {
+    "Logistic Regression": {
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "confusion_matrix": [
+        [
+          24,
+          0
+        ],
+        [
+          0,
+          24
+        ]
+      ]
+    },
+    "Multinomial Naive Bayes": {
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "confusion_matrix": [
+        [
+          24,
+          0
+        ],
+        [
+          0,
+          24
+        ]
+      ]
+    }
+  }
+}

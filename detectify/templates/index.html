@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fake Job &amp; Internship Offer Detector – NLP Scam Risk Classifier</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-dark-navy sticky-top">
+    <div class="container py-1">
+      <a class="navbar-brand brand-badge text-decoration-none" href="{{ url_for('index') }}">
+        <span class="brand-dot"></span>
+        <span>Fake Job &amp; Internship Detector</span>
+      </a>
+      <span class="badge text-bg-dark border border-info-subtle text-info">NLP + Rule Risk Engine</span>
+    </div>
+  </nav>
+
+  <main class="container pb-5">
+    <section class="hero-section text-center">
+      <span class="hero-pill mb-3">AI Fraud Detection Dashboard</span>
+      <h1 class="display-6 fw-bold mb-2">Fake Job &amp; Internship Offer Detector</h1>
+      <p class="text-secondary mx-auto mb-3" style="max-width: 720px;">
+        Paste any job posting or internship offer below. Our TF-IDF + Scikit-learn classifier and rule-based scam
+        analyzer inspect the text for fraudulent patterns, red flags, and safety risks.
+      </p>
+      {% if metrics.is_synthetic_demo %}
+      <div class="alert alert-info bg-opacity-10 border-info text-info-emphasis d-inline-block py-2 px-3 small mb-0">
+        <strong>Demo Dataset Notice:</strong> Trained on a balanced synthetic demonstration dataset ({{ metrics.total_samples }} samples) for educational use; metrics do not represent real-world generalization.
+      </div>
+      {% endif %}
+    </section>
+
+    <section class="row justify-content-center mb-5">
+      <div class="col-lg-10">
+        <div class="dashboard-card p-4 p-md-5">
+          <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+            <h2 class="h5 fw-semibold mb-0">Analyze a Job or Internship Posting</h2>
+            <span id="charCount" class="small text-secondary">0 characters</span>
+          </div>
+
+          {% if error %}
+          <div class="alert alert-danger py-2 px-3 small" role="alert">{{ error }}</div>
+          {% endif %}
+          <div id="clientError" class="alert alert-danger py-2 px-3 small d-none" role="alert"></div>
+
+          <form id="analyzeForm" action="{{ url_for('analyze') }}" method="POST">
+            <div class="mb-3">
+              <label for="jobDescription" class="form-label small text-secondary">
+                Paste full job title, company details, compensation, responsibilities, and application instructions:
+              </label>
+              <textarea
+                class="form-control job-textarea"
+                id="jobDescription"
+                name="job_description"
+                rows="7"
+                placeholder="Example: Company: Northstar Cloud Systems... Role: Software Engineering Intern..."
+              >{{ job_description }}</textarea>
+            </div>
+
+            <div class="mb-4">
+              <div class="small text-secondary mb-2">Load a sample posting for quick testing:</div>
+              <div class="d-flex flex-wrap gap-2">
+                {% for sample in samples %}
+                <button
+                  type="button"
+                  class="btn btn-sample sample-btn {{ 'btn-sample-legit' if sample.category == 'Legitimate' else 'btn-sample-scam' }}"
+                  data-sample="{{ sample.text | e }}"
+                >
+                  {{ sample.label }}
+                </button>
+                {% endfor %}
+              </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+              <button type="submit" id="analyzeBtn" class="btn btn-analyze d-inline-flex align-items-center gap-2">
+                <span id="analyzeSpinner" class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                <span id="analyzeBtnText">Analyze Posting</span>
+              </button>
+              <button type="button" id="resetBtn" class="btn btn-outline-secondary px-4">Reset</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section class="row justify-content-center">
+      <div class="col-lg-10">
+        <div class="dashboard-card p-4 p-md-5">
+          <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+            <div>
+              <h2 class="h5 fw-semibold mb-1">Model Evaluation &amp; Comparison</h2>
+              <p class="small text-secondary mb-0">
+                Trained without data leakage ({{ metrics.train_samples }} train / {{ metrics.test_samples }} test split). Best model saved: <strong class="text-info">{{ metrics.best_model }}</strong>
+              </p>
+            </div>
+            <span class="badge bg-primary bg-opacity-25 text-info border border-info-subtle px-3 py-2">
+              TF-IDF + Scikit-learn
+            </span>
+          </div>
+
+          <div class="row g-3 mb-4">
+            {% set best = metrics.models[metrics.best_model] %}
+            <div class="col-6 col-md-3">
+              <div class="surface-inset p-3 text-center">
+                <div class="small text-secondary">Accuracy</div>
+                <div class="metric-value">{{ "%.1f"|format(best.accuracy * 100) }}%</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="surface-inset p-3 text-center">
+                <div class="small text-secondary">Precision</div>
+                <div class="metric-value">{{ "%.1f"|format(best.precision * 100) }}%</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="surface-inset p-3 text-center">
+                <div class="small text-secondary">Recall</div>
+                <div class="metric-value">{{ "%.1f"|format(best.recall * 100) }}%</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="surface-inset p-3 text-center">
+                <div class="small text-secondary">F1-Score</div>
+                <div class="metric-value">{{ "%.1f"|format(best.f1_score * 100) }}%</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-4">
+            <div class="col-md-7">
+              <div class="surface-inset p-3">
+                <h3 class="h6 text-secondary mb-3">Classifier Performance Comparison</h3>
+                <div class="chart-container">
+                  <canvas id="modelComparisonChart"></canvas>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-5">
+              <div class="surface-inset p-3">
+                <h3 class="h6 text-secondary mb-3">Confusion Matrix ({{ metrics.best_model }})</h3>
+                <div class="chart-container">
+                  <canvas id="confusionMatrixChart"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="py-3 text-center">
+    <div class="container">
+      Fake Job &amp; Internship Offer Detector &bull; Flask, Scikit-learn, Bootstrap &amp; Chart.js
+    </div>
+  </footer>
+
+  <script id="metricsData" type="application/json">{{ metrics | tojson }}</script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
